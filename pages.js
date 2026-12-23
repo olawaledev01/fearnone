@@ -19,14 +19,13 @@ if (page === "shop") {
   const type = TYPES.includes(query.get("type")) ? query.get("type") : "";
   if (type) { $("#shopTitle").textContent = type; document.title = `${type} | ${STORE.name}`; }
   const draw = () => {
-    const q = $("#search").value.trim().toLowerCase(), sort = $("#sort").value;
-    const list = PRODUCTS.filter((p) => (!type || p.type === type) && `${p.name} ${p.type}`.toLowerCase().includes(q));
+    const sort = $("#sort").value;
+    const list = PRODUCTS.filter((p) => !type || p.type === type);
     if (sort) list.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     $("#grid").classList.toggle("lead", list.length === PRODUCTS.length);
     $("#grid").innerHTML = list.map(card).join("");
     $("#empty").hidden = list.length > 0;
   };
-  $("#search").oninput = draw;
   $("#sort").onchange = () => (window.shuffle ? shuffle(draw) : draw());
   draw();
 }

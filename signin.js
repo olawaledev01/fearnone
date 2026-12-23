@@ -16,25 +16,26 @@ function signInForm(box, title, heading, done) {
     <div id="more"></div><p class="notice" id="authNote" role="alert"></p></form>`;
   const form = box.querySelector("#authForm"), email = box.querySelector("#f-email"), more = box.querySelector("#more"), hello = box.querySelector("#hello");
   const say = (t) => { box.querySelector("#authNote").textContent = t; };
-  let step = "email"; // then "password" for someone we know, or "join" for someone new
+  let step = "email"; // then "password" for someone we know, "reset" if they forgot it, or "join" for someone new
   hello.textContent = title;
 
   function show(next, person) {
     step = next; say("");
-    const start = step === "email", joining = step === "join";
-    hello.textContent = start ? title : joining ? "Create your account" : `Welcome back, ${person.name.split(" ")[0]}`;
-    box.querySelector("#lead").textContent = start ? lead : joining ? "You're new here. Add your name and a password." : "Enter your password to continue.";
+    const start = step === "email", joining = step === "join", resetting = step === "reset", fresh = joining || resetting;
+    hello.textContent = start ? title : joining ? "Create your account" : resetting ? "Set a new password" : `Welcome back, ${person.name.split(" ")[0]}`;
+    box.querySelector("#lead").textContent = start ? lead : joining ? "You're new here. Add your name and a password." : resetting ? "Choose a new password for this account." : "Enter your password to continue.";
     email.readOnly = !start;
     form.querySelector(".go").hidden = !start;
     form.querySelector("#change").hidden = start;
     more.innerHTML = start ? "" : `<div class="open"><div>
       ${joining ? `<div class="line"><input name="name" placeholder="Full name" aria-label="Full name" required maxlength="80" pattern=".*\\S.*" title="Enter your name" autocomplete="name"></div>` : ""}
-      <div class="line"><input id="f-pass" name="password" type="password" required ${joining ? 'placeholder="Password, 8+ characters" aria-label="Password, at least 8 characters" minlength="8" autocomplete="new-password"' : 'placeholder="Password" aria-label="Password" autocomplete="current-password"'}><button type="button" class="text" id="peek" aria-label="Show password">Show</button></div>
-      <button type="submit" class="button wide">${joining ? "Create account" : "Sign in"}</button></div></div>`;
+      <div class="line"><input id="f-pass" name="password" type="password" required ${fresh ? 'placeholder="' + (resetting ? "New password" : "Password") + ', 8+ characters" aria-label="' + (resetting ? "New password" : "Password") + ', at least 8 characters" minlength="8" autocomplete="new-password"' : 'placeholder="Password" aria-label="Password" autocomplete="current-password"'}><button type="button" class="text" id="peek" aria-label="Show password">Show</button></div>
+      <button type="submit" class="button wide">${joining ? "Create account" : resetting ? "Save and sign in" : "Sign in"}</button>${step === "password" ? '<button type="button" class="text forgot" id="forgot">Forgot password?</button>' : ""}</div></div>`;
     (start ? email : more.querySelector("input")).focus();
   }
   form.querySelector("#change").onclick = () => show("email");
   more.onclick = (e) => {
+    if (e.target.closest("#forgot")) return show("reset");
     const b = e.target.closest("#peek"); if (!b) return;
     const field = more.querySelector("#f-pass"), hidden = field.type === "password";
     field.type = hidden ? "text" : "password";
@@ -47,7 +48,7 @@ function signInForm(box, title, heading, done) {
     const f = Object.fromEntries(new FormData(form)), address = f.email.trim().toLowerCase();
     const known = accounts().find((a) => a.email === address);
     if (step === "email") return show(known ? "password" : "join", known);
-    if (step === "join" && f.password.length < 8) return say("Use a password with at least 8 characters.");
+    if (step !== "password" && f.password.length < 8) return say("Use a password with at least 8 characters.");
     const button = more.querySelector("[type=submit]");
     say(""); button.disabled = true;
     try {
@@ -55,6 +56,11 @@ function signInForm(box, title, heading, done) {
         if (known) return show("password", known);
         const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
         store.set("accounts", [...accounts(), { name: f.name.trim(), email: address, salt, pass: await scramble(f.password, salt) }]);
+      } else if (step === "reset") {
+        // DEMO ONLY: a real login service must email a reset link first, to prove the account is theirs.
+        if (!known) return show("join");
+        const salt = hex(crypto.getRandomValues(new Uint8Array(16))), pass = await scramble(f.password, salt);
+        store.set("accounts", accounts().map((a) => (a.email === address ? { ...a, salt, pass } : a)));
       } else if (!known || known.pass !== (await scramble(f.password, known.salt))) return say("That password isn't right. Try again.");
       store.set("session", address);
     } catch { return say("Your browser blocked this. Turn off private browsing, or open the site over https, and try again."); }
