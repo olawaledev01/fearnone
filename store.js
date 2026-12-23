@@ -17,7 +17,14 @@ const STORE = {
   // Leave empty to agree the delivery fee with each customer.
   delivery: [],
 
-  hero: 7, // id of the product shown at the top of the page
+  // Clothes on the washing line at the top of the home page, left to right.
+  // hold: how far down the picture the line crosses (0 is the top). pegs: where the pegs sit (0 left, 1 right).
+  line: [
+    { id: 5, hold: 0.17, pegs: [0.3, 0.7] },
+    { id: 7, hold: 0.07, pegs: [0.44, 0.56] },
+    { id: 3, hold: 0.1, pegs: [0.35, 0.65] },
+    { id: 2, hold: 0.17, pegs: [0.3, 0.7] },
+  ],
 };
 
 // Sample products. To use your own photos, put them in this folder and change

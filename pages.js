@@ -5,7 +5,8 @@ const query = new URLSearchParams(location.search);
 if (page === "home") {
   $("#tagline").textContent = STORE.tagline;
   $("#title").innerHTML = STORE.name.split(" ").map((w) => `<span>${esc(w)}</span>`).join(" ");
-  $("#heroArt").innerHTML = art(find(STORE.hero) || PRODUCTS[0]);
+  $("#city").innerHTML = drawCity();
+  $("#heroArt").innerHTML = drawLine(STORE.line);
   $("#tiles").innerHTML = TYPES.map((t) => `<a class="tile" href="${shopLink(t)}">${art(PRODUCTS.findLast((p) => p.type === t))}<b>${esc(t)}</b></a>`).join("");
   $("#featured").innerHTML = PRODUCTS.slice(0, 4).map(card).join("");
   startHero();
@@ -70,6 +71,11 @@ if (page === "help") {
 }
 
 function startHero() {
+  // The menu floats over the night sky, then turns solid once you scroll into the shop.
+  const hero = $(".hero"), top = $("#top");
+  const over = () => top.classList.toggle("night", hero.getBoundingClientRect().bottom > top.offsetHeight);
+  over(); addEventListener("scroll", over, { passive: true });
+  hero.addEventListener("pointermove", (e) => { if (!calm.matches && e.pointerType !== "touch") hero.style.setProperty("--px", (e.clientX / innerWidth - 0.5).toFixed(3)); });
 fitTitle();
 document.fonts.ready.then(fitTitle);
 (() => {

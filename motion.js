@@ -42,7 +42,7 @@
       if (!bw || !i.naturalWidth) return false;
       const fit = Math.min(bw / i.naturalWidth, bh / i.naturalHeight);
       const w = i.naturalWidth * fit, h = i.naturalHeight * fit;
-      const r = Math.min(devicePixelRatio, 2, 1200 / h);
+      const r = Math.min(devicePixelRatio, 2, (i.closest("#heroArt") ? 640 : 1200) / h);
       const key = [bw, bh, i.offsetLeft, i.offsetTop, r].join();
       if (key === this.key) return true;
       this.key = key; this.ready = [];
@@ -101,6 +101,8 @@
       const moving = Math.abs(this.swing) + Math.abs(this.swingV) / 8 + Math.abs(this.dent) + Math.abs(this.dentV) / 12
         + Math.abs(this.turn - this.turnTo) / 4 + Math.abs(this.turnV) / 20 + this.wind / 10;
       if (!this.windTo && moving < 0.004) return this.rest();
+      const calmNow = this.idle && this.windTo === this.idle && Math.abs(this.swingV) < 0.1;
+      if (calmNow && (this.skip = !this.skip)) return;
       this.draw(t);
     }
     draw(t) {
@@ -236,13 +238,12 @@
   const grid = $("#grid");
   if (grid) new MutationObserver(() => hang(grid, false)).observe(grid, { childList: true });
 
-  const heroImg = $("#heroArt img.cutout");
-  if (heroImg) {
-    const [c] = clothsIn($("#heroArt"));
-    new IntersectionObserver(([e]) => {
+  if ($("#heroArt")) {
+    const line = clothsIn($("#heroArt"));
+    new IntersectionObserver(([e]) => line.forEach((c) => {
       c.windTo = c.idle = e.isIntersecting ? 0.55 : 0;
-      if (e.isIntersecting) heroImg.decode().then(() => { if (c.idle) c.wake(); }, () => {});
-    }).observe($("#heroArt"));
+      if (e.isIntersecting) c.img.decode().then(() => { if (c.idle) c.wake(); }, () => {});
+    })).observe($("#heroArt"));
   }
 
   const viewImg = $("#view img.cutout");
