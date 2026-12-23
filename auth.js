@@ -27,9 +27,9 @@ else {
   const rail = (inCart.length ? inCart : joining ? [2, 7, 5] : [5, 1, 2]).map(find).filter(Boolean).slice(0, 3);
   const pieces = rail.length ? rail : PRODUCTS.slice(0, 3);
   area.innerHTML = `<div class="door">
-    <div class="scene" aria-hidden="true"><b class="wall">${esc(STORE.name)}</b><div class="rail n${pieces.length}">${pieces.map((p) => `<span class="peg ${esc(p.type.toLowerCase())}"><svg viewBox="0 0 60 120"><path d="M30 118V46c0-9 15-11 15-24a15 15 0 0 0-30 0"/></svg>${art(p, !joining && !inCart.length && hasBack(p))}</span>`).join("")}</div></div>
+    <div class="scene" aria-hidden="true"><b class="wall" style="--len:${Math.max(STORE.name.length, 5)}">${esc(STORE.name)}</b><div class="rail n${pieces.length}">${pieces.map((p) => `<span class="peg ${esc(p.type.toLowerCase())}"><svg viewBox="0 0 60 120"><path d="M30 172V46c0-9 15-11 15-24a15 15 0 0 0-30 0"/></svg>${art(p, !joining && !inCart.length && hasBack(p))}</span>`).join("")}</div></div>
     <div class="entry"><nav class="switch" aria-label="Account">${tab("login", "Log in", !joining)}${tab("register", "Register", joining)}</nav>
-    <h1 class="page-title">${joining ? "Get your name on the list" : "Good to see you again"}</h1>
+    <h1 class="page-title">${joining ? `Join ${esc(STORE.name)}` : "Good to see you again"}</h1>
     <p class="lead-in">${inCart.length ? "Your cart is saved. " : ""}${joining ? "One account for every order, with your details filled in at checkout." : "Log in to pick up where you left off."}</p>
     <form id="authForm">
       ${joining ? `<div class="line"><label for="f-name">Full name</label><input id="f-name" name="name" required maxlength="80" pattern=".*\\S.*" title="Enter your name" autocomplete="name"></div>` : ""}
