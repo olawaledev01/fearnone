@@ -7,12 +7,7 @@ const STORE = {
   instagram: "", // your username without the @
   currency: "₦",
 
-  // PAYMENTS. The checkout only offers what you fill in here.
-  // Paystack: copy the PUBLIC key from your dashboard (Settings > API Keys). It starts with pk_
-  // Never put the secret key (sk_) here: anyone can read this file.
-  paystackPublicKey: "",
-  // Direct bank transfer
-  bank: { name: "", accountName: "", accountNumber: "" },
+  // CHECKOUT. Customers send their order to the WhatsApp number above, and you agree payment there.
   // Delivery choices, e.g. [{ name: "Lagos", fee: 3000 }, { name: "Outside Lagos", fee: 5000 }]
   // Leave empty to agree the delivery fee with each customer.
   delivery: [],
