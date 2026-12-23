@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a10">
+<title>Shop | Fearnone</title>
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body data-page="shop" data-title="Shop">
+<div id="top"></div>
+<main>
+  <section>
+    <div class="bar"><h1 class="page-title" id="shopTitle">All clothes</h1>
+      <div class="tools"><input id="search" type="search" placeholder="Search products" aria-label="Search products">
+      <select id="sort" aria-label="Sort products"><option value="">Our order</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
+    <div id="grid" class="grid"></div>
+    <p id="empty" hidden>No products match. Try another search or category.</p>
+  </section>
+</main>
+<div id="bottom"></div>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>
