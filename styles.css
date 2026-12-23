@@ -16,7 +16,9 @@ h3{font-size:20px;line-height:1.2;margin:20px 0 10px;font-weight:700}
 section{padding:clamp(64px,9vw,128px) var(--pad) 0}
 
 header{position:sticky;top:0;z-index:5;height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:0 var(--pad);background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{font-size:17px;white-space:nowrap}
+.brand{justify-self:start;font-size:17px;white-space:nowrap}
+.brand img{display:block}
+.night .brand img{filter:invert(1)}
 nav{display:flex;gap:28px}
 nav a{color:var(--soft);padding:10px 0}
 nav a:hover{color:var(--text)}
