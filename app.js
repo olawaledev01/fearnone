@@ -65,19 +65,24 @@ function pick(e, box) {
   }
 }
 function showCart() {
-  const d = $("#cart");
-  d.innerHTML = `<button class="close" data-close>Close</button><h2>Your cart</h2>` + (cart.length
-    ? cart.map((i, n) => { const p = find(i.id); return `<div class="item"><div class="thumb">${art(p)}</div><div><b>${esc(p.name)}</b><small>Size: ${esc(i.size)}</small><div class="qty"><button data-n="${n}" data-by="-1" aria-label="Remove one ${esc(p.name)}">−</button>${i.qty}<button data-n="${n}" data-by="1" aria-label="Add one ${esc(p.name)}">+</button></div></div><span>${money(p.price * i.qty)}</span></div>`; }).join("")
-      + `<div class="total"><span>Total</span><span>${money(total())}</span></div><a class="button wide center" href="checkout.html">Check out</a>`
-    : `<p>Nothing in here yet.</p><a class="button" href="shop.html">See all clothes</a>`);
-  if (!d.open) d.showModal();
+  const d = $("#cart"), many = cart.reduce((n, i) => n + i.qty, 0), scrolled = d.querySelector(".lines")?.scrollTop || 0;
+  const line = (i, n) => {
+    const p = find(i.id), what = `${esc(p.name)}, size ${esc(i.size)}`, link = `product.html?id=${p.id}`;
+    return `<li class="item" style="--n:${n}"><a class="thumb" href="${link}" tabindex="-1" aria-hidden="true">${art(p)}</a><div class="about"><a href="${link}"><b>${esc(p.name)}</b></a><span class="cost">${money(p.price * i.qty)}</span><small>Size ${esc(i.size)}</small>
+      <div class="step" role="group" aria-label="Quantity of ${what}"><button data-n="${n}" data-by="-1" aria-label="One less" aria-disabled="${i.qty === 1}">−</button><span>${i.qty}</span><button data-n="${n}" data-by="1" aria-label="One more">+</button></div><button class="drop-it" data-n="${n}" data-by="0" aria-label="Remove ${what}">Remove</button></div></li>`;
+  };
+  d.innerHTML = `<div class="top"><h2>Your cart</h2>${many ? `<span class="many" aria-label="${many} ${many === 1 ? "item" : "items"}">${many}</span>` : ""}<button class="shut" data-close aria-label="Close cart"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` + (cart.length
+    ? `<ul class="lines">${cart.map(line).join("")}</ul><div class="foot"><div class="total"><span>Total</span><span>${money(total())}</span></div><small>${STORE.delivery.length ? "Delivery is added at checkout." : "Before delivery. We agree the fee with you on WhatsApp."}</small><a class="button wide center" href="checkout.html">Check out</a><button class="keep" data-close>Keep shopping</button></div>`
+    : `<div class="none"><svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9V7.500a2 2 0 1 0-2-2M12 9l9 6.500c1 .8.500 2-.7 2H3.700c-1.200 0-1.700-1.200-.7-2z"/></svg><p>Nothing in here yet.</p><a class="button" href="shop.html">See all clothes</a></div>`);
+  d.classList.toggle("fresh", !d.open); // the pieces slide in only when the cart opens, not on every change
+  if (!d.open) d.showModal(); else if (cart.length) d.querySelector(".lines").scrollTop = scrolled;
 }
 $("#cart").onclick = (e) => {
-  const b = e.target.closest("[data-by]"); if (!b) return;
-  const i = cart[b.dataset.n];
-  i.qty += +b.dataset.by;
-  if (i.qty < 1) cart.splice(b.dataset.n, 1);
+  const b = e.target.closest("[data-by]"); if (!b || b.getAttribute("aria-disabled") === "true") return;
+  const { n, by } = b.dataset;
+  if (+by) cart[n].qty += +by; else cart.splice(n, 1);
   save(); showCart();
+  ($("#cart").querySelector(`[data-n="${n}"][data-by="${by}"]`) || $("#cart .shut")).focus({ preventScroll: true });
 };
 $("#openCart").onclick = showCart;
 document.addEventListener("click", (e) => {
