@@ -40,6 +40,13 @@
   #cart{transform:translateX(100%);opacity:1}
   dialog[open],#cart[open]{opacity:1;transform:none}
   @starting-style{dialog[open]{opacity:0;transform:translateY(28px)}#cart[open]{opacity:1;transform:translateX(100%)}}
+  #me{transform:translateY(-12px)}
+  #me[open]{transform:none}
+  @starting-style{#me[open]{opacity:0;transform:translateY(-12px)}}
+  @media(max-width:680px){
+    #me{opacity:1;transform:translateY(100%)}#me[open]{transform:none}
+    @starting-style{#me[open]{opacity:1;transform:translateY(100%)}}
+  }
   dialog::backdrop{opacity:0;transition:opacity .35s,overlay .4s allow-discrete,display .4s allow-discrete}
   dialog[open]::backdrop{opacity:1}
   @starting-style{dialog[open]::backdrop{opacity:0}}

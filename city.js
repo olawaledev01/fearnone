@@ -25,7 +25,9 @@ function drawCity() {
 function drawLine(items) {
   const list = items.filter((i) => find(i.id)), from = 40, sag = 11;
   const at = (x) => from + sag * 4 * x * (1 - x);
-  return `<i class="pole"></i><i class="pole right-pole"></i><svg class="rope" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${from}Q50 ${from + sag * 2} 100 ${from}" vector-effect="non-scaling-stroke"/></svg>`
+  const rope = (cls) => `<svg class="rope ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${from}Q50 ${from + sag * 2} 100 ${from}" vector-effect="non-scaling-stroke"/></svg>`;
+  // Phones use two shorter lines with two pieces each, so everything still shows at a good size.
+  return `<i class="pole"></i><i class="pole right-pole"></i>${rope("")}${rope("second")}`
     + list.map((i, n) => {
       const p = find(i.id), x = (n + 0.5) / list.length, spot = (v, name) => `${name}:${v}%`;
       return `<a class="hung" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${money(p.price)}" style="${spot(x * 100, "--x")};${spot(at(x), "--y")};--hold:${i.hold}">${art(p)}${i.pegs.map((g) => `<i style="left:${g * 100}%"></i>`).join("")}<span>${esc(p.name)}<b>${money(p.price)}</b></span></a>`;

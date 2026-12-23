@@ -3,13 +3,16 @@ const page = document.body.dataset.page;
 const query = new URLSearchParams(location.search);
 
 if (page === "home") {
-  $("#tagline").textContent = STORE.tagline;
-  $("#title").innerHTML = STORE.name.split(" ").map((w) => `<span>${esc(w)}</span>`).join(" ");
-  $("#city").innerHTML = drawCity();
-  $("#heroArt").innerHTML = drawLine(STORE.line);
   $("#tiles").innerHTML = TYPES.map((t) => `<a class="tile" href="${shopLink(t)}">${art(PRODUCTS.findLast((p) => p.type === t))}<b>${esc(t)}</b></a>`).join("");
   $("#featured").innerHTML = PRODUCTS.slice(0, 4).map(card).join("");
-  startHero();
+  // The rooftop opening scene only runs if its section is on the page.
+  if ($(".hero")) {
+    $("#tagline").textContent = STORE.tagline;
+    $("#title").innerHTML = STORE.name.split(" ").map((w) => `<span>${esc(w)}</span>`).join(" ");
+    $("#city").innerHTML = drawCity();
+    $("#heroArt").innerHTML = drawLine(STORE.line);
+    startHero();
+  }
 }
 
 if (page === "shop") {
@@ -62,6 +65,7 @@ if ($("#looks")) {
 }
 
 if (page === "help") {
+  $("#deliveryTime").textContent = STORE.deliveryTime;
   const links = [
     STORE.whatsapp && `<a href="https://wa.me/${esc(STORE.whatsapp)}">WhatsApp</a>`,
     STORE.email && `<a href="mailto:${esc(STORE.email)}">${esc(STORE.email)}</a>`,

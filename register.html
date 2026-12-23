@@ -3,21 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080a10">
-<title>Register | Fearnone</title>
-<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="motion.css">
+<title>Sign in | Fearnone</title>
+<!-- Signing in and creating an account now share one page. This keeps old links working. -->
+<script>location.replace("login.html" + location.search);</script>
 </head>
-<body data-page="register" data-title="Register">
-<div id="top"></div>
-<main>
-  <section id="auth"></section>
-</main>
-<div id="bottom"></div>
-<script src="store.js"></script>
-<script src="app.js"></script>
-<script src="auth.js"></script>
-<script src="motion.js"></script>
-</body>
+<body><a href="login.html">Sign in or create an account</a></body>
 </html>
